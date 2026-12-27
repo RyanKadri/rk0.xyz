@@ -22,13 +22,10 @@ const CardViewParent = styled("div")({
   display: "flex",
   flexDirection: "column",
   gap: 16,
-  lessonCard: {
-    cursor: "pointer",
-  },
-  cardHeader: {
+  "& .cardHeader": {
     fontSize: "1.25rem",
   },
-  cardActions: {
+  "& .cardActions": {
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -44,11 +41,8 @@ const CardViewParent = styled("div")({
     "& a:last-of-type": {
       paddingBottom: 0,
     },
-    tableIcon: {
+    "& .tableIcon": {
       marginRight: 8,
-    },
-    labLink: {
-      display: "block",
     },
   },
 });
@@ -89,10 +83,10 @@ export function LessonList(props: Props) {
 
 function LessonCardView({ course, baseUrl }: Props) {
   return (
-    <CardViewParent sx={{ display: {xs:"block", md: "none"}}} className={"cardViewParent"}>
+    <CardViewParent sx={{ display: { xs: "flex", lg: "none" }}} className={"cardViewParent"}>
       {course.lessons.map(lesson => (
         <Card className={"lessonCard"} key={lesson.description}>
-          <CardHeader title={lesson.description} classes={{ title: "cardHeader " }} />
+          <CardHeader title={lesson.description} classes={{ title: "cardHeader" }} />
           <footer className={"cardActions"}>
             <MaterialLink component={Link} href={`${baseUrl}/lessons/${lesson.slug}/slides/0`}>
               <FontAwesomeIcon icon={faDesktop} className={"tableIcon"} />
@@ -100,7 +94,6 @@ function LessonCardView({ course, baseUrl }: Props) {
             </MaterialLink>
             {lesson.lab && (
               <MaterialLink
-                className={"labLink"}
                 component={Link}
                 href={`${baseUrl}/labs/${lesson.lab.slug}`}
                 prefetch={false}
@@ -216,7 +209,7 @@ function LinkCard({ baseUrl, title, relativeLink }: LinkCardProps) {
   return (
     <Link href={`${baseUrl}/${relativeLink}`} style={{ textDecoration: "none" }}>
       <Card className={"lessonCard"}>
-        <CardHeader title={title} />
+        <CardHeader title={title} classes={{ title: "cardHeader" }} />
       </Card>
     </Link>
   );
