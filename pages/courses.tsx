@@ -5,7 +5,7 @@ import { Typography, styled } from "@mui/material";
 import Head from "next/head";
 import { useState } from "react";
 import { CourseDefinition } from "../packages/presenter-core/src/services/types";
-import { courseToStructuredData } from "../packages/site/src/analytics";
+import { courseToStructuredData } from "../packages/site/src/structured-data";
 import { introToWebProgrammingFall2020 } from "../packages/site/src/lessons/intro-web-programming-f2020";
 import { introToWebProgrammingFall2021 } from "../packages/site/src/lessons/intro-web-programming-f2021";
 import { practicumInSW2022 } from "../packages/site/src/lessons/practicum-s2022";

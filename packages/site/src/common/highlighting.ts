@@ -9,11 +9,11 @@ export const synHCL = makeHighlighter();
 export const synDocker = makeHighlighter();
 export const synGherkin = makeHighlighter();
 
-function makeHighlighter() {
-  return function (_: TemplateStringsArray): SyntaxHighlightedBlock {
-    return {
-      html: "",
-      language: "",
-    };
-  };
+type Highlighter = (code: TemplateStringsArray) => SyntaxHighlightedBlock;
+
+function makeHighlighter(): Highlighter {
+  return () => ({
+    html: "",
+    language: "",
+  });
 }

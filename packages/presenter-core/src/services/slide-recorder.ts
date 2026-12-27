@@ -31,7 +31,7 @@ export class SlideRecorderService {
   useRecorder() {
     const loadCurrentRecording = () => {
       const currRecordingStr = localStorage.getItem(currRecordingKey);
-      const storedCurrRecording: AutomaticSlideRecording | null = !!currRecordingStr
+      const storedCurrRecording: AutomaticSlideRecording | null = currRecordingStr
         ? JSON.parse(currRecordingStr)
         : null;
       return storedCurrRecording;
@@ -109,7 +109,7 @@ export class SlideRecorderService {
 
   private loadSavedRecordings() {
     const historyStr = localStorage.getItem(recordingsKey);
-    const storedHistory: AutomaticSlideRecording[] = !!historyStr ? JSON.parse(historyStr) : [];
+    const storedHistory: AutomaticSlideRecording[] = historyStr ? JSON.parse(historyStr) : [];
     return storedHistory;
   }
 

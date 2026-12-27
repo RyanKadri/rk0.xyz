@@ -11,7 +11,7 @@ import {
   Tooltip,
   styled,
 } from "@mui/material";
-import React from "react";
+import React, { ReactNode } from "react";
 import { handledEval } from "../../../../presenter-core/src/services/js-execution";
 import { TestCase } from "../../../../presenter-core/src/services/types";
 import { arrayRemove, arrayReplace } from "../../common/functional-utils";
@@ -164,7 +164,7 @@ function TestCaseLine({ functionInfo, testCase, onUpdate, onSelect }: TestCaseLi
       </TableCell>
       <TableCell>
         {testCase.actualResult === undefined ? null : testCase.actualResult.status === "success" ? (
-          <code className={resultMatches ? "success" : "warning"}>{testCase.actualResult.result}</code>
+          <code className={resultMatches ? "success" : "warning"}>{testCase.actualResult.result as ReactNode}</code>
         ) : (
           <code className={"error"}>Error: {testCase.actualResult.error}</code>
         )}

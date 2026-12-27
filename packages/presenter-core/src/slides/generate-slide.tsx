@@ -64,7 +64,7 @@ export function generateCodeSlide(
 ) {
   const { code, ...options } = codeBlock;
   return function ({ context }: { context: PresentationContext }) {
-    return <CodeSlide context={context} Title={title} bullets={bullets} code={codeBlock.code} options={options} />;
+    return <CodeSlide context={context} Title={title} bullets={bullets} code={code} options={options} />;
   };
 }
 

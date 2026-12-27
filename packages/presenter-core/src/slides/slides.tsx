@@ -5,11 +5,11 @@ import { NestedListInfo } from "./components/info-list";
 import { CodeSlideOptions } from "./generate-slide";
 import { IThemeContext, ThemeContext } from "./themes/theme-context";
 
-function _Slide<P>(themeCb: (theme: IThemeContext) => React.ComponentType<P>) {
+function _Slide<P extends object>(themeCb: (theme: IThemeContext) => React.ComponentType<P>) {
   return function (props: P) {
     const themeContext = useContext(ThemeContext);
     const Slide = themeCb(themeContext);
-    return <Slide {...(props as any)}></Slide>;
+    return <Slide {...props}></Slide>;
   };
 }
 
