@@ -1,10 +1,11 @@
 import createEmotionServer from "@emotion/server/create-instance";
 import { dom } from "@fortawesome/fontawesome-svg-core";
 import Document, { Head, Html, Main, NextScript } from "next/document";
+import { ReactElement } from "react";
 import { createEmotionCache } from "../packages/site/src/common/createEmotionCache";
 
 interface Props {
-  emotionStyleTags: any[];
+  emotionStyleTags: ReactElement[];
 }
 export default function MyDocument({ emotionStyleTags }: Props) {
   return (

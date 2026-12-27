@@ -2,7 +2,7 @@ import { Typography, styled } from "@mui/material";
 import { GetStaticPaths, GetStaticProps } from "next";
 import Head from "next/head";
 import { CourseDefinition, Presentation } from "../../packages/presenter-core/src/services/types";
-import { courseToStructuredData } from "../../packages/site/src/analytics";
+import { courseToStructuredData } from "../../packages/site/src/structured-data";
 import { activeCourses } from "../../packages/site/src/lessons/views/activeCourses";
 import { LessonList } from "../../packages/site/src/lessons/views/lesson-list/lesson-list";
 

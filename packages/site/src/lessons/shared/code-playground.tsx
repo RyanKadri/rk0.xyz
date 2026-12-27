@@ -22,8 +22,8 @@ export interface FunctionExecutionParams {
 }
 
 export interface ExpectedExecution {
-  params: any[];
-  expectedResults: any;
+  params: unknown[];
+  expectedResults: unknown;
 }
 
 const Container = styled("div")(({ theme }) => ({
@@ -55,7 +55,7 @@ const Container = styled("div")(({ theme }) => ({
 }));
 
 export function CodePlayground(props: Props) {
-  const [latestResults, updateResults] = useState<any[] | undefined>();
+  const [latestResults, updateResults] = useState<unknown[] | undefined>();
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [currCode, setCurrCode] = useState<string>(props.intialCode);
 
@@ -63,11 +63,11 @@ export function CodePlayground(props: Props) {
     setGlobalError(null);
     try {
       window.eval(currCode);
-      const fn: Function = window[props.executionParams.functionToCall];
+      const fn: ((...args: unknown[]) => unknown) | undefined = window[props.executionParams.functionToCall];
       if (!fn) {
         updateResults(
           props.executionParams.expectations.map(
-            _ => `Cannot find function ${props.executionParams.functionToCall} in your code.
+            () => `Cannot find function ${props.executionParams.functionToCall} in your code.
 Did you change the function name?`,
           ),
         );
@@ -158,7 +158,7 @@ Did you change the function name?`,
 }
 
 interface CodeValueProps {
-  param: any;
+  param: unknown;
 }
 function CodeValue({ param }: CodeValueProps) {
   return <span className={"codeVal"}>{JSON.stringify(param, null, 4)}</span>;

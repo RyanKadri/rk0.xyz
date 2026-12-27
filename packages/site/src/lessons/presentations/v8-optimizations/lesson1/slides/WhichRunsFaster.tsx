@@ -11,7 +11,7 @@ const StyledLink = styled(Link)({
   fontSize: "1.15rem",
 });
 
-const Container = styled<any>("div", { shouldForwardProp: prop => prop !== "dense" })(({ dense }: any) => ({
+const Container = styled("div", { shouldForwardProp: prop => prop !== "dense" })<{ dense: boolean }>(({ dense }) => ({
   display: "grid",
   gridTemplateColumns: "1fr 1fr",
   gap: 32,

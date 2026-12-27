@@ -13,7 +13,7 @@ export interface LoggedExecutionResult {
 
 interface EvalSuccess {
   status: "success";
-  result: any;
+  result: unknown;
 }
 
 interface EvalError {
