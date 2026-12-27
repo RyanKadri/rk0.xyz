@@ -29,7 +29,9 @@ module.exports = function({ types: t }) {
             throw path.buildCodeFrameError("Interpolation expressions are not supported yet");
           }
           const parts = templateExpression.quasis;
-          const content = parts.map(part => part.value.raw).join("").trim()
+          // Raw text keeps backslashes that belong to the code sample (regexes, "\\A", etc.).
+          // Only strip the ones needed to escape the template literal itself.
+          const content = parts.map(part => part.value.raw).join("").replace(/\\([`$])/g, "$1").trim()
           const precomputed = prism.highlight(content, prismConfig.grammar, prismConfig.language);
           path.replaceWith(
             t.objectExpression([

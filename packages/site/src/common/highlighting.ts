@@ -12,7 +12,7 @@ export const synGherkin = makeHighlighter();
 function makeHighlighter() {
   return function (_: TemplateStringsArray): SyntaxHighlightedBlock {
     return {
-      components: "",
+      html: "",
       language: "",
     };
   };
