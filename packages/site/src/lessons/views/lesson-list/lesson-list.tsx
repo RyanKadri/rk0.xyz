@@ -83,7 +83,7 @@ export function LessonList(props: Props) {
 
 function LessonCardView({ course, baseUrl }: Props) {
   return (
-    <CardViewParent sx={{ display: { xs: "flex", md: "none" }}} className={"cardViewParent"}>
+    <CardViewParent sx={{ display: { xs: "flex", lg: "none" }}} className={"cardViewParent"}>
       {course.lessons.map(lesson => (
         <Card className={"lessonCard"} key={lesson.description}>
           <CardHeader title={lesson.description} classes={{ title: "cardHeader" }} />
