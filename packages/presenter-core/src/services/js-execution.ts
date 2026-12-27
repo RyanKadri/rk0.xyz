@@ -51,7 +51,7 @@ function withInterceptingConsole<T>(func: () => T): {
     return { result: func(), consoleMessages: getLoggedCalls() };
   } catch (e) {
     console.error(e);
-    throw new Error("Your intercepting function should not throw!");
+    throw new Error("Your intercepting function should not throw!", { cause: e });
   } finally {
     window.console = oldConsole;
   }
