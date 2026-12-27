@@ -1,5 +1,5 @@
 import { styled } from "@mui/material";
-import { PresentationContext } from "packages/presenter-core/src/services/types";
+import { PresentationContext } from "../../../../../../presenter-core/src/services/types";
 import { ContentSlide } from "../../../../../../presenter-core/src/slides/slides";
 
 const Container = styled("div")(({ theme }) => ({
