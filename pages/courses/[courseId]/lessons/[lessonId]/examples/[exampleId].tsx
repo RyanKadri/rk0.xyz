@@ -40,7 +40,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params = {} }) => 
       currExample: exampleId,
       baseUrl: `/courses/${params.courseId}/lessons/${params.lessonId}/examples`,
       code: {
-        components: highlightedCode,
+        html: highlightedCode,
         language: currExample.language,
       },
     },
