@@ -1,5 +1,10 @@
-import Editor from "@monaco-editor/react";
+import Editor, { loader } from "@monaco-editor/react";
 import { useEffect } from "react";
+
+// The editor itself is fetched from a CDN at runtime, so this (not package.json) sets the Monaco version.
+// Without it, @monaco-editor/loader falls back to whichever older version it was released with.
+const MONACO_VERSION = "0.58.0";
+loader.config({ paths: { vs: `https://cdn.jsdelivr.net/npm/monaco-editor@${MONACO_VERSION}/min/vs` } });
 
 interface Props {
   initialCode: string;
