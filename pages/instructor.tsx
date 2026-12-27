@@ -1,7 +1,7 @@
 import { faDownload } from "@fortawesome/free-solid-svg-icons/faDownload";
 import { faTrash } from "@fortawesome/free-solid-svg-icons/faTrash";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Typography, styled } from "@mui/material";
+import { IconButton, List, ListItem, ListItemText, Typography, styled } from "@mui/material";
 import { recorderService } from "../packages/presenter-core/src/services/slide-recorder";
 import { useClientSideValue } from "../packages/site/src/common/functional-utils";
 
@@ -22,19 +22,23 @@ export default function InstructorView() {
       ) : (
         <List>
           {recordings.map(recording => (
-            <ListItem key={recording.startTime}>
+            <ListItem
+              key={recording.startTime}
+              secondaryAction={
+                <>
+                  <IconButton onClick={() => recorderService.downloadRecording(recording)}>
+                    <FontAwesomeIcon icon={faDownload} />
+                  </IconButton>
+                  <IconButton onClick={() => recorderService.clearRecording(recording)}>
+                    <FontAwesomeIcon icon={faTrash} />
+                  </IconButton>
+                </>
+              }
+            >
               <ListItemText
                 primary={new Date(recording.startTime).toLocaleString()}
                 secondary={`${recording.courseName} - - ${recording.lessonName}`}
               />
-              <ListItemSecondaryAction>
-                <IconButton onClick={() => recorderService.downloadRecording(recording)}>
-                  <FontAwesomeIcon icon={faDownload} />
-                </IconButton>
-                <IconButton onClick={() => recorderService.clearRecording(recording)}>
-                  <FontAwesomeIcon icon={faTrash} />
-                </IconButton>
-              </ListItemSecondaryAction>
             </ListItem>
           ))}
         </List>

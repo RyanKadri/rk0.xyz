@@ -22,7 +22,7 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@mdx-js/loader": "^3.1.1",
     "@monaco-editor/react": "^4.7.0",
-    "@mui/material": "^7.3.11",
+    "@mui/material": "^9.6.0",
     "@next/mdx": "^16.5.3",
     "acorn": "^8.19.2",
     "classnames": "^2.5.1",

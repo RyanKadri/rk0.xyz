@@ -78,7 +78,7 @@ export function CourseGroupAccordion({ group }: GroupProps) {
   return (
     <section className={"groupContainer"}>
       <header className={"expandHeader"} onClick={() => setExpanded(!expanded)}>
-        <Typography display="inline">{group.name}</Typography>
+        <Typography sx={{ display: "inline" }}>{group.name}</Typography>
         <FontAwesomeIcon icon={expanded ? faChevronUp : faChevronDown} className={"expandIcon"} />
       </header>
       {expanded && (

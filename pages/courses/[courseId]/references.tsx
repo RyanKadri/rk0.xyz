@@ -60,13 +60,13 @@ function LessonReferences({ lesson }: LessonReferencesProps) {
         ) : (
           lesson.references.map(reference => (
             <li key={reference.url}>
-              <Typography variant="body1" display="inline">
+              <Typography variant="body1" sx={{ display: "inline" }}>
                 {reference.label}:
               </Typography>
               <MaterialLink href={reference.url} className={"referenceLink"} target="__blank">
                 {reference.url}
               </MaterialLink>
-              <Typography variant="caption" display="block" className={"referenceNote"}>
+              <Typography variant="caption" sx={{ display: "block" }} className={"referenceNote"}>
                 {reference.note}
               </Typography>
             </li>
