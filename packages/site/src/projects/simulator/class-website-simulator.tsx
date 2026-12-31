@@ -46,7 +46,8 @@ const Stage = styled("dialog")({
   padding: 0,
   border: 0,
   outline: "none",
-  overflow: "hidden",
+  // Unlike "hidden", this can't be scrolled by the website when it scrolls something into view
+  overflow: "clip",
   backgroundColor: "#cfd8d5",
   // Long presses on phones select the nearest text they can find, even if it isn't what was touched
   userSelect: "none",
@@ -142,6 +143,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
 
   const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const viewport = useMemo(() => measureViewport(windowSize.width, windowSize.height), [windowSize]);
+  const [websiteUrl] = useState(() => `${src}?level=${countParentWindows() + 1}`);
   const started = phase !== "loading";
   const playing = phase === "playing";
 
@@ -350,7 +352,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
           <iframe
             className="website"
             title="Class website"
-            src={src}
+            src={websiteUrl}
             tabIndex={-1}
             onLoad={e => start(e.currentTarget)}
           />
@@ -384,6 +386,16 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
       </div>
     </Stage>
   );
+}
+
+/**
+ * How many simulators we are inside of. Safari refuses to load an iframe if its URL is already in use by one of the pages
+ * around it, so each level needs a different URL.
+ */
+function countParentWindows() {
+  let count = 0;
+  for (let current: Window = window; current.parent !== current; current = current.parent) count++;
+  return count;
 }
 
 /** Where the camera is if nobody touches it */
