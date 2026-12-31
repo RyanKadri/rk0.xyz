@@ -1,6 +1,7 @@
 import { styled } from "@mui/material";
 import { PointerEvent, useEffect, useRef } from "react";
 import { Control } from "./arm-controls";
+import { capturePointer } from "./capture-pointer";
 
 const Panel = styled("div")({
   position: "absolute",
@@ -85,7 +86,7 @@ export function ControlPanel({ held, onChange }: Props) {
         tabIndex={-1}
         className={`${control} ${held.has(control) ? "held" : ""}`}
         onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
+          capturePointer(e.currentTarget, e.pointerId);
           onChange(control, true);
         }}
         onPointerUp={release}

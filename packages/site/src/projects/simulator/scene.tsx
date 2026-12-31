@@ -1,8 +1,8 @@
 import { ReactNode, memo } from "react";
 import { Viewport } from "./camera";
-import { DESK_HEIGHT, Desk, Keyboard, MonitorBody, Mouse, MousePad, Mug, Poster, Room, SwivelChair } from "./furniture";
+import { Desk, Keyboard, MonitorBody, Mouse, MousePad, Mug, Poster, Room, SwivelChair } from "./furniture";
 import { Vec3 } from "./geometry";
-import { DeskPosition, PERSON_Z, deskDrop, mousePadCenter, mousePadSize } from "./layout";
+import { DESK_HEIGHT, DeskPosition, PERSON_Z, deskDrop, mousePadCenter, mousePadSize } from "./layout";
 import { Arm, PersonBody } from "./person";
 import { Group, Plane } from "./primitives";
 

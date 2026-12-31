@@ -57,17 +57,21 @@ export function blendPoses(from: CameraPose, to: CameraPose, progress: number): 
 /** The screen fills the window, so it lines up pixel-for-pixel with the real page */
 export const startPose: CameraPose = { distance: START_DISTANCE, pitch: 0, yaw: 0, target: [0, 0, 0] };
 
+/** How far back the camera has to be to fit everything */
+export function widestDistance({ screenWidth, screenHeight }: Viewport) {
+  return START_DISTANCE * Math.max(VISIBLE_WIDTH / screenWidth, VISIBLE_HEIGHT / screenHeight);
+}
+
 /**
  * Where the camera is while zooming out. `progress` goes from 0 (at the start pose) to 1 (showing the whole room).
  * The camera swings out to the side before it pulls back - otherwise it would leave through the back of the person's
  * head.
  */
-export function zoomPose({ screenWidth, screenHeight }: Viewport, lookAt: Vec3, progress: number): CameraPose {
-  const endDistance = START_DISTANCE * Math.max(VISIBLE_WIDTH / screenWidth, VISIBLE_HEIGHT / screenHeight);
+export function zoomPose(viewport: Viewport, lookAt: Vec3, progress: number): CameraPose {
   const swing = easeInOut(clamp(progress / 0.6));
   const pull = easeInOut(clamp((progress - 0.1) / 0.9));
   return {
-    distance: lerp(START_DISTANCE, endDistance, pull),
+    distance: lerp(START_DISTANCE, widestDistance(viewport), pull),
     pitch: END_PITCH * swing,
     yaw: END_YAW * swing + YAW_OVERSHOOT * Math.sin(Math.PI * swing ** 2) * (1 - pull),
     target: lookAt.map(coord => coord * pull) as Vec3,

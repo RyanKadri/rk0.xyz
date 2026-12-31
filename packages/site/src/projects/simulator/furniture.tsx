@@ -1,11 +1,10 @@
+import { DESK_HEIGHT } from "./layout";
 import { Box, Group, Plane, cm } from "./primitives";
 
 const wood = "#b98a5a";
 const metal = "#8d949b";
 const plastic = "#2b2f33";
 const upholstery = "#455a64";
-
-export const DESK_HEIGHT = 73;
 
 /** Origin is on the floor below the center of the desk */
 export function Desk() {
@@ -104,8 +103,8 @@ export function Mug() {
 
 /** Two walls and a floor. Origin is on the floor, in the corner below the poster */
 export function Room() {
-  const width = 460;
-  const depth = 420;
+  const width = 560;
+  const depth = 520;
   const height = 300;
   return (
     <>

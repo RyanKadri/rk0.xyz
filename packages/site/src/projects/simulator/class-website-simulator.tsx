@@ -1,11 +1,22 @@
 import { Button, styled } from "@mui/material";
 import { CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArmState, Control, controlKeys, moveArm, restingArm } from "./arm-controls";
-import { CameraPose, blendPoses, measureViewport, playPose, startPose, toTransform, zoomPose } from "./camera";
+import {
+  CameraPose,
+  Viewport,
+  blendPoses,
+  measureViewport,
+  playPose,
+  startPose,
+  toTransform,
+  zoomPose,
+} from "./camera";
 import { ControlPanel } from "./control-panel";
 import { Cursor } from "./cursor";
 import { cursorPosition, sceneCenter } from "./layout";
+import { Orbit, applyOrbit, noOrbit, orbitBetween, relaxOrbit } from "./orbit";
 import { Scene } from "./scene";
+import { useCameraGestures } from "./use-camera-gestures";
 import { WebsitePointer } from "./website-pointer";
 
 /** All in seconds */
@@ -41,6 +52,12 @@ const Stage = styled("dialog")({
   userSelect: "none",
   WebkitUserSelect: "none",
   WebkitTouchCallout: "none",
+  // Drags and pinches move the camera
+  touchAction: "none",
+  cursor: "grab",
+  "&.dragging": {
+    cursor: "grabbing",
+  },
   "&:not([open])": {
     visibility: "hidden",
     pointerEvents: "none",
@@ -70,8 +87,26 @@ const Stage = styled("dialog")({
     position: "absolute",
     top: 16,
     right: 16,
+    left: 16,
     display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
     gap: 8,
+    pointerEvents: "none",
+    "& button": {
+      pointerEvents: "auto",
+    },
+  },
+  "& .lineBreak": {
+    flexBasis: "100%",
+  },
+  "& .hint": {
+    padding: "0 8px",
+    borderRadius: 4,
+    fontSize: 14,
+    color: "white",
+    backgroundColor: "rgb(0 0 0 / 0.6)",
+    pointerEvents: "none",
   },
 });
 
@@ -87,10 +122,20 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<WebsitePointer>(null);
   const heldRef = useRef<ReadonlySet<Control>>(new Set());
-  const cameraRef = useRef({ zoom: 0, lean: 0, leave: 0, leavingFrom: null as CameraPose | null });
+  const cameraRef = useRef({
+    zoom: 0,
+    lean: 0,
+    leave: 0,
+    leavingFrom: null as CameraPose | null,
+    /** Null unless the visitor has moved the camera */
+    orbit: null as Orbit | null,
+    /** How far along we are in undoing the orbit. Null if we aren't */
+    relax: null as number | null,
+  });
 
   const [phase, setPhase] = useState<"loading" | "zoomingOut" | "playing" | "leaving" | "done">("loading");
   const [leaningIn, setLeaningIn] = useState(false);
+  const [hasMovedCamera, setHasMovedCamera] = useState(false);
   const [held, setHeld] = useState<ReadonlySet<Control>>(heldRef.current);
   const [arm, setArm] = useState(restingArm);
   const [overClickable, setOverClickable] = useState(false);
@@ -132,9 +177,21 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
         camera.leave = advance(camera.leave, LEAVE_DURATION, 1);
         pose = blendPoses(camera.leavingFrom, startPose, camera.leave);
       } else {
-        camera.zoom = advance(camera.zoom, ZOOM_DURATION, phase === "leaving" ? -1 : 1);
+        // Without leaning in first, leave the way we came
+        camera.zoom = advance(camera.zoom, ZOOM_DURATION, phase === "leaving" && !leaningIn ? -1 : 1);
         camera.lean = advance(camera.lean, LEAN_DURATION, leaningIn ? 1 : -1);
-        pose = blendPoses(zoomPose(viewport, sceneCenter(viewport), camera.zoom), playPose(viewport), camera.lean);
+        pose = presetPose(viewport, camera.zoom, camera.lean);
+        if (camera.orbit) {
+          let orbit = camera.orbit;
+          if (camera.relax !== null) {
+            camera.relax = advance(camera.relax, LEAN_DURATION, 1);
+            orbit = relaxOrbit(orbit, camera.relax);
+          }
+          pose = applyOrbit(pose, orbit, viewport);
+          if (camera.relax === 1) camera.orbit = camera.relax = null;
+        }
+        // It's a straight shot back to the screen from over the shoulder
+        if (phase === "leaving" && camera.lean === 1 && !camera.orbit) camera.leavingFrom = pose;
       }
       sceneRef.current!.style.transform = toTransform(pose, viewport);
 
@@ -142,6 +199,20 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
       if (phase === "leaving" && (camera.leavingFrom ? camera.leave === 1 : camera.zoom === 0)) setPhase("done");
     });
   }, [started, phase, leaningIn, viewport]);
+
+  useCameraGestures(dialogRef, playing, change => {
+    const camera = cameraRef.current;
+    const base = presetPose(viewport, camera.zoom, camera.lean);
+    const previous = camera.orbit ? relaxOrbit(camera.orbit, camera.relax ?? 0) : noOrbit;
+    const wanted = {
+      yaw: previous.yaw + change.yaw,
+      pitch: previous.pitch + change.pitch,
+      zoom: previous.zoom * change.zoom,
+    };
+    camera.orbit = orbitBetween(base, applyOrbit(base, wanted, viewport));
+    camera.relax = null;
+    setHasMovedCamera(true);
+  });
 
   // Arm
   const armRef = useRef<ArmState>(restingArm);
@@ -172,7 +243,8 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
     else next.delete(control);
     heldRef.current = next;
     setHeld(next);
-    if (isHeld) setLeaningIn(true);
+    // Help people see the screen, unless they have already picked their own view
+    if (isHeld && !cameraRef.current.orbit) setLeaningIn(true);
     if (control === "click") {
       if (isHeld) pointerRef.current?.press();
       else pointerRef.current?.release();
@@ -246,14 +318,16 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
     setPhase("zoomingOut");
   };
 
+  /** Moves to one of the preset views */
+  const lean = (isIn: boolean) => {
+    setLeaningIn(isIn);
+    if (cameraRef.current.orbit) cameraRef.current.relax ??= 0;
+  };
+
   const leave = () => {
     if (phase !== "zoomingOut" && phase !== "playing") return;
     const camera = cameraRef.current;
-    // It's a straight shot back to the screen from over the shoulder. Otherwise, go back the way we came
-    if (camera.lean > 0) {
-      const wide = zoomPose(viewport, sceneCenter(viewport), camera.zoom);
-      camera.leavingFrom = blendPoses(wide, playPose(viewport), camera.lean);
-    }
+    if (camera.orbit || camera.lean > 0) lean(true);
     setPhase("leaving");
   };
 
@@ -295,7 +369,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
             variant="contained"
             color="inherit"
             onClick={() => {
-              setLeaningIn(!leaningIn);
+              lean(!leaningIn);
               dialogRef.current?.focus();
             }}
           >
@@ -304,10 +378,17 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
           <Button variant="contained" onClick={leave}>
             Back to reality
           </Button>
+          <div className="lineBreak" />
+          {!hasMovedCamera && <div className="hint">Drag to look around. Scroll or pinch to zoom</div>}
         </div>
       </div>
     </Stage>
   );
+}
+
+/** Where the camera is if nobody touches it */
+function presetPose(viewport: Viewport, zoom: number, lean: number) {
+  return blendPoses(zoomPose(viewport, sceneCenter(viewport), zoom), playPose(viewport), lean);
 }
 
 /** Calls back with the seconds since the last frame until the returned function is called */
