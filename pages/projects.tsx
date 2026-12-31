@@ -1,6 +1,13 @@
 import { Card, CardContent, Link, Typography, styled } from "@mui/material";
+import dynamic from "next/dynamic";
 import Head from "next/head";
-import { projects } from "../packages/site/src/projects/projects-config";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
+import { projects, simulatorLink } from "../packages/site/src/projects/projects-config";
+
+const ClassWebsiteSimulator = dynamic(() => import("../packages/site/src/projects/simulator/class-website-simulator"), {
+  ssr: false,
+});
 
 const Container = styled("main")(({ theme }) => ({
   padding: theme.spacing(2),
@@ -36,7 +43,14 @@ const Container = styled("main")(({ theme }) => ({
   },
 }));
 
+const externalLinkProps = { target: "_blank", rel: "noopener" };
+// The simulator takes over from this exact page, so opening it shouldn't navigate or scroll
+const simulatorLinkProps = { component: NextLink, shallow: true, scroll: false };
+
 export default function ProjectView() {
+  const router = useRouter();
+  const linkProps = (link: string) => (link === simulatorLink ? simulatorLinkProps : externalLinkProps);
+
   return (
     <Container>
       <Head>
@@ -49,17 +63,23 @@ export default function ProjectView() {
         <Card key={project.link} className={"card"} component="article">
           <CardContent className={"content"}>
             <Typography variant="h5" className={"cardTitle"}>
-              <Link href={project.link} target="_blank" rel="noopener">
+              <Link href={project.link} {...linkProps(project.link)}>
                 {project.name}
               </Link>
             </Typography>
             {project.description}
           </CardContent>
-          <a href={project.link} target="_blank" rel="noopener">
+          <Link href={project.link} {...linkProps(project.link)}>
             <img src={project.image.src} className={"screenshot"} alt={project.imageAlt} />
-          </a>
+          </Link>
         </Card>
       ))}
+      {router.query.simulator !== undefined && (
+        <ClassWebsiteSimulator
+          src="/projects"
+          onExit={() => router.replace("/projects", undefined, { shallow: true, scroll: false })}
+        />
+      )}
     </Container>
   );
 }

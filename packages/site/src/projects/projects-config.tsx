@@ -3,6 +3,7 @@ import { ReactNode } from "react";
 import utils from "../../../../public/projects/utils.webp";
 import mandelbrot from "../../../../public/projects/mandelbrot.webp";
 import resume from "../../../../public/projects/resume.webp";
+import simulator from "../../../../public/projects/class-website-simulator.webp";
 
 export interface ProjectConfig {
   name: string;
@@ -11,6 +12,8 @@ export interface ProjectConfig {
   imageAlt: string;
   description: ReactNode;
 }
+
+export const simulatorLink = "/projects?simulator";
 
 export const projects: ProjectConfig[] = [
   {
@@ -65,6 +68,20 @@ export const projects: ProjectConfig[] = [
         </Typography>
         <Typography variant="body1">
           <Link href="https://github.com/RyanKadri/simple-resume-builder">Github</Link>
+        </Typography>
+      </>
+    ),
+  },
+  {
+    name: "Class Website Simulator",
+    link: simulatorLink,
+    image: simulator,
+    imageAlt: "A blocky person sitting at a desk, looking at this website",
+    description: (
+      <>
+        <Typography variant="body1">
+          A hyper-realistic simulation of what it is like to visit this website. Features cutting-edge graphics, a
+          swivel chair, and absolutely no way to use the mouse (yet).
         </Typography>
       </>
     ),
