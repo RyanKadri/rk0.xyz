@@ -4,6 +4,7 @@ import { Vec3 } from "./geometry";
 /** Gap between the bottom of the screen and the desk */
 const MONITOR_STAND = 11;
 
+export const DESK_HEIGHT = 73;
 export const PERSON_Z = 76;
 export const SHOULDER_X = 22;
 
