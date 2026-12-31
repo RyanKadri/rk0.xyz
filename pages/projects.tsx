@@ -44,7 +44,7 @@ const Container = styled("main")(({ theme }) => ({
 }));
 
 const externalLinkProps = { target: "_blank", rel: "noopener" };
-// The simulator takes over from this exact page, so opening it shouldn't navigate or scroll
+// The simulator opens on top of this page, so it shouldn't navigate or scroll
 const simulatorLinkProps = { component: NextLink, shallow: true, scroll: false };
 
 export default function ProjectView() {
@@ -84,7 +84,7 @@ export default function ProjectView() {
           </Link>
         </Card>
       ))}
-      {router.query.simulator !== undefined && <ClassWebsiteSimulator src="/projects" onExit={leaveSimulator} />}
+      {router.query.simulator !== undefined && <ClassWebsiteSimulator src="/" onExit={leaveSimulator} />}
     </Container>
   );
 }
