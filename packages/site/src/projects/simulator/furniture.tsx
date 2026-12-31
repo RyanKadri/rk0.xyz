@@ -81,6 +81,15 @@ export function Mouse() {
   return <Box at={[0, -1.5, 0]} size={[6, 3, 10]} color="#f5f5f5" />;
 }
 
+interface MousePadProps {
+  width: number;
+  depth: number;
+}
+
+export function MousePad({ width, depth }: MousePadProps) {
+  return <Box at={[0, -0.15, 0]} size={[width, 0.3, depth]} color="#37474f" />;
+}
+
 export function Mug() {
   return (
     <>

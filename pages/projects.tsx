@@ -51,6 +51,16 @@ export default function ProjectView() {
   const router = useRouter();
   const linkProps = (link: string) => (link === simulatorLink ? simulatorLinkProps : externalLinkProps);
 
+  // If the person in the simulator browsed to a different page, that's where we are now
+  const leaveSimulator = async (path: string, scrollTop: number) => {
+    if (path === router.pathname) {
+      router.replace(path, undefined, { shallow: true, scroll: false });
+    } else {
+      await router.replace(path);
+      window.scrollTo({ top: scrollTop, behavior: "instant" });
+    }
+  };
+
   return (
     <Container>
       <Head>
@@ -74,12 +84,7 @@ export default function ProjectView() {
           </Link>
         </Card>
       ))}
-      {router.query.simulator !== undefined && (
-        <ClassWebsiteSimulator
-          src="/projects"
-          onExit={() => router.replace("/projects", undefined, { shallow: true, scroll: false })}
-        />
-      )}
+      {router.query.simulator !== undefined && <ClassWebsiteSimulator src="/projects" onExit={leaveSimulator} />}
     </Container>
   );
 }
