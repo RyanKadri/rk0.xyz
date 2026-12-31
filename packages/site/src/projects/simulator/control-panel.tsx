@@ -1,5 +1,5 @@
 import { styled } from "@mui/material";
-import { PointerEvent } from "react";
+import { PointerEvent, useEffect, useRef } from "react";
 import { Control } from "./arm-controls";
 
 const Panel = styled("div")({
@@ -42,9 +42,6 @@ const Panel = styled("div")({
     backgroundColor: "#fafafa",
     pointerEvents: "auto",
     touchAction: "none",
-    userSelect: "none",
-    WebkitUserSelect: "none",
-    WebkitTouchCallout: "none",
     "&.held": {
       borderBottomWidth: 1,
       transform: "translateY(4px)",
@@ -69,6 +66,17 @@ interface Props {
 
 /** Shows which keys do what. Also works as a set of buttons for people without a keyboard */
 export function ControlPanel({ held, onChange }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Holding a key down shouldn't count as a long press, which selects text and takes the touch away from us.
+  // React's own touch listeners are passive, so they can't prevent that
+  useEffect(() => {
+    const panel = panelRef.current!;
+    const preventLongPress = (e: TouchEvent) => e.preventDefault();
+    panel.addEventListener("touchstart", preventLongPress, { passive: false });
+    return () => panel.removeEventListener("touchstart", preventLongPress);
+  }, []);
+
   const key = (control: Control, name: string, action: string) => {
     const release = () => onChange(control, false);
     return (
@@ -93,7 +101,7 @@ export function ControlPanel({ held, onChange }: Props) {
   };
 
   return (
-    <Panel>
+    <Panel ref={panelRef}>
       <div className="joint">
         <span className="label">Shoulder</span>
         {key("shoulderLeft", "Q", "left")}

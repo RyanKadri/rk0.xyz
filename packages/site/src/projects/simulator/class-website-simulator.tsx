@@ -37,6 +37,10 @@ const Stage = styled("dialog")({
   outline: "none",
   overflow: "hidden",
   backgroundColor: "#cfd8d5",
+  // Long presses on phones select the nearest text they can find, even if it isn't what was touched
+  userSelect: "none",
+  WebkitUserSelect: "none",
+  WebkitTouchCallout: "none",
   "&:not([open])": {
     visibility: "hidden",
     pointerEvents: "none",
