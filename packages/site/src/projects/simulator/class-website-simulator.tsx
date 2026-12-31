@@ -20,6 +20,8 @@ import { useCameraGestures } from "./use-camera-gestures";
 import { WebsitePointer } from "./website-pointer";
 
 /** All in seconds */
+/** Long enough for the visitor to think that they just followed a normal link */
+const HOLD_DURATION = 0.8;
 const ZOOM_DURATION = 4.5;
 const LEAN_DURATION = 1;
 const LEAVE_DURATION = 1.8;
@@ -28,11 +30,10 @@ const MAX_STEP = 0.1;
 
 /** Pixels per second */
 const SCROLL_SPEED = 700;
-const MAX_SCROLL_ATTEMPTS = 60;
 
 /**
- * The dialog is laid out (but invisible) before it opens so that the website inside of it can load and scroll to the
- * right place. Once it opens, it looks exactly like the page it is covering.
+ * The dialog is laid out (but invisible) before it opens so that the website inside of it can load. Once it opens, the
+ * website fills the whole window, so it looks like the visitor just navigated there.
  */
 const Stage = styled("dialog")({
   display: "block",
@@ -46,7 +47,8 @@ const Stage = styled("dialog")({
   padding: 0,
   border: 0,
   outline: "none",
-  overflow: "hidden",
+  // Unlike "hidden", this can't be scrolled by the website when it scrolls something into view
+  overflow: "clip",
   backgroundColor: "#cfd8d5",
   // Long presses on phones select the nearest text they can find, even if it isn't what was touched
   userSelect: "none",
@@ -111,9 +113,9 @@ const Stage = styled("dialog")({
 });
 
 interface Props {
-  /** The page to show on the monitor. Should be the page that the simulator is covering */
+  /** The page that is on the monitor at the start */
   src: string;
-  /** Called with whatever page is on the monitor at the end. `src` if the person never went anywhere */
+  /** Called with whatever page is on the monitor at the end */
   onExit: (path: string, scrollTop: number) => void;
 }
 
@@ -123,6 +125,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
   const pointerRef = useRef<WebsitePointer>(null);
   const heldRef = useRef<ReadonlySet<Control>>(new Set());
   const cameraRef = useRef({
+    hold: 0,
     zoom: 0,
     lean: 0,
     leave: 0,
@@ -142,6 +145,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
 
   const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const viewport = useMemo(() => measureViewport(windowSize.width, windowSize.height), [windowSize]);
+  const [websiteUrl] = useState(() => `${src}?level=${countParentWindows() + 1}`);
   const started = phase !== "loading";
   const playing = phase === "playing";
 
@@ -177,6 +181,10 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
         camera.leave = advance(camera.leave, LEAVE_DURATION, 1);
         pose = blendPoses(camera.leavingFrom, startPose, camera.leave);
       } else {
+        if (phase === "zoomingOut" && camera.hold < 1) {
+          camera.hold = advance(camera.hold, HOLD_DURATION, 1);
+          return;
+        }
         // Without leaning in first, leave the way we came
         camera.zoom = advance(camera.zoom, ZOOM_DURATION, phase === "leaving" && !leaningIn ? -1 : 1);
         camera.lean = advance(camera.lean, LEAN_DURATION, leaningIn ? 1 : -1);
@@ -283,10 +291,10 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
 
   const exit = () => {
     const website = pointerRef.current?.website;
-    const path = website?.location.pathname ?? src;
+    const path = website?.location.pathname ?? window.location.pathname;
     const scrollTop = website?.scrollY ?? window.scrollY;
     // Reality catches up with whatever happened on the monitor
-    if (path === src) {
+    if (path === window.location.pathname) {
       window.scrollTo({ top: scrollTop, behavior: "instant" });
       dialogRef.current?.close();
     }
@@ -300,17 +308,9 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
     if (phase === "done") exitRef.current();
   }, [phase]);
 
-  const start = (iframe: HTMLIFrameElement, attempt = 0) => {
+  const start = (iframe: HTMLIFrameElement) => {
     const dialog = dialogRef.current;
-    const website = iframe.contentWindow;
-    if (!dialog || dialog.open || !website) return;
-
-    website.scrollTo({ top: window.scrollY, behavior: "instant" });
-    // The website may not be tall enough to scroll right after it loads (`next dev` hides the body for a moment)
-    if (Math.abs(website.scrollY - window.scrollY) > 1 && attempt < MAX_SCROLL_ATTEMPTS) {
-      requestAnimationFrame(() => start(iframe, attempt + 1));
-      return;
-    }
+    if (!dialog || dialog.open) return;
     pointerRef.current = new WebsitePointer(iframe);
     dialog.showModal();
     // By default the first button gets the focus, and then the space bar would press it
@@ -350,7 +350,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
           <iframe
             className="website"
             title="Class website"
-            src={src}
+            src={websiteUrl}
             tabIndex={-1}
             onLoad={e => start(e.currentTarget)}
           />
@@ -384,6 +384,16 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
       </div>
     </Stage>
   );
+}
+
+/**
+ * How many simulators we are inside of. Safari refuses to load an iframe if its URL is already in use by one of the pages
+ * around it, so each level needs a different URL.
+ */
+function countParentWindows() {
+  let count = 0;
+  for (let current: Window = window; current.parent !== current; current = current.parent) count++;
+  return count;
 }
 
 /** Where the camera is if nobody touches it */
