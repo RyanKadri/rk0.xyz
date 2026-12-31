@@ -1,4 +1,6 @@
+import { memo } from "react";
 import { Vec3, solveElbow } from "./geometry";
+import { SHOULDER_X } from "./layout";
 import { Box, Limb } from "./primitives";
 
 const skin = "#e0ac7e";
@@ -15,8 +17,9 @@ interface ArmProps {
   hand: Vec3;
 }
 
-function Arm({ side, hand }: ArmProps) {
-  const shoulder: Vec3 = [side * 22, -96, 0];
+/** The hand is relative to the person. The arm bends to follow it */
+export function Arm({ side, hand }: ArmProps) {
+  const shoulder: Vec3 = [side * SHOULDER_X, -96, 0];
   const elbow = solveElbow(shoulder, hand, UPPER_ARM, FOREARM, [side * 0.6, 1, 0.3]);
   return (
     <>
@@ -27,14 +30,8 @@ function Arm({ side, hand }: ArmProps) {
   );
 }
 
-interface Props {
-  /** Hand positions, relative to the person. The arms bend to follow them */
-  leftHand: Vec3;
-  rightHand: Vec3;
-}
-
-/** A blocky person, sitting down and facing -z. The origin is on the floor below their hips */
-export function Person({ leftHand, rightHand }: Props) {
+/** A blocky person, sitting down and facing -z. Arms not included. The origin is on the floor below their hips */
+export const PersonBody = memo(function PersonBody() {
   return (
     <>
       <Box at={[0, -115, -2]} size={[21, 22, 21]} color={skin} />
@@ -43,9 +40,6 @@ export function Person({ leftHand, rightHand }: Props) {
       <Box at={[0, -118, 7.5]} size={[23, 13, 6]} color={hair} />
       <Box at={[0, -102, 0]} size={[10, 5, 10]} color={skin} />
       <Box at={[0, -74, 0]} size={[34, 52, 19]} color={shirt} />
-
-      <Arm side={-1} hand={leftHand} />
-      <Arm side={1} hand={rightHand} />
 
       {[-9.5, 9.5].map(x => (
         <div key={x} style={{ position: "absolute", transformStyle: "preserve-3d" }}>
@@ -56,4 +50,4 @@ export function Person({ leftHand, rightHand }: Props) {
       ))}
     </>
   );
-}
+});

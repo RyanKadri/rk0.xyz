@@ -14,7 +14,9 @@ const END_YAW = -40;
 const END_PITCH = -14;
 /** Extra yaw partway through the move, to swing wide around the person */
 const YAW_OVERSHOOT = -38;
-const FRAMES = 60;
+
+/** How much of the desk (cm) to show around the screen when leaning in to play */
+const PLAY_MARGIN = 62;
 
 export interface Viewport {
   /** Pixels per centimeter */
@@ -34,29 +36,55 @@ const lerp = (from: number, to: number, progress: number) => from + (to - from) 
 const easeInOut = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 
-/**
- * Keyframes for the scene's transform. The first is an identity transform, so the screen lines up pixel-for-pixel
- * with the real page. The camera swings out to the side before it pulls back - otherwise it would leave through the
- * back of the person's head.
- */
-export function zoomOutKeyframes(viewport: Viewport, lookAt: Vec3): Keyframe[] {
-  const { unit, screenWidth, screenHeight } = viewport;
-  const endDistance = START_DISTANCE * Math.max(VISIBLE_WIDTH / screenWidth, VISIBLE_HEIGHT / screenHeight);
+export interface CameraPose {
+  /** Distance from the camera to the target */
+  distance: number;
+  pitch: number;
+  yaw: number;
+  target: Vec3;
+}
 
-  return Array.from({ length: FRAMES + 1 }, (_, frame) => {
-    const t = frame / FRAMES;
-    const swing = easeInOut(clamp(t / 0.6));
-    const pull = easeInOut(clamp((t - 0.1) / 0.9));
-    const yaw = END_YAW * swing + YAW_OVERSHOOT * Math.sin(Math.PI * swing ** 2) * (1 - pull);
-    const distance = lerp(START_DISTANCE, endDistance, pull);
-    const target = lookAt.map(coord => `${-coord * pull * unit}px`);
-    return {
-      transform: [
-        `translateZ(${(START_DISTANCE - distance) * unit}px)`,
-        `rotateX(${END_PITCH * swing}deg)`,
-        `rotateY(${yaw}deg)`,
-        `translate3d(${target.join(", ")})`,
-      ].join(" "),
-    };
-  });
+export function blendPoses(from: CameraPose, to: CameraPose, progress: number): CameraPose {
+  const eased = easeInOut(clamp(progress));
+  return {
+    distance: lerp(from.distance, to.distance, eased),
+    pitch: lerp(from.pitch, to.pitch, eased),
+    yaw: lerp(from.yaw, to.yaw, eased),
+    target: from.target.map((coord, axis) => lerp(coord, to.target[axis], eased)) as Vec3,
+  };
+}
+
+/** The screen fills the window, so it lines up pixel-for-pixel with the real page */
+export const startPose: CameraPose = { distance: START_DISTANCE, pitch: 0, yaw: 0, target: [0, 0, 0] };
+
+/**
+ * Where the camera is while zooming out. `progress` goes from 0 (at the start pose) to 1 (showing the whole room).
+ * The camera swings out to the side before it pulls back - otherwise it would leave through the back of the person's
+ * head.
+ */
+export function zoomPose({ screenWidth, screenHeight }: Viewport, lookAt: Vec3, progress: number): CameraPose {
+  const endDistance = START_DISTANCE * Math.max(VISIBLE_WIDTH / screenWidth, VISIBLE_HEIGHT / screenHeight);
+  const swing = easeInOut(clamp(progress / 0.6));
+  const pull = easeInOut(clamp((progress - 0.1) / 0.9));
+  return {
+    distance: lerp(START_DISTANCE, endDistance, pull),
+    pitch: END_PITCH * swing,
+    yaw: END_YAW * swing + YAW_OVERSHOOT * Math.sin(Math.PI * swing ** 2) * (1 - pull),
+    target: lookAt.map(coord => coord * pull) as Vec3,
+  };
+}
+
+/** Looking over the person's right shoulder, close enough to see the cursor */
+export function playPose({ screenWidth, screenHeight }: Viewport): CameraPose {
+  const zoom = Math.max((screenWidth + PLAY_MARGIN) / screenWidth, (screenHeight + PLAY_MARGIN) / screenHeight);
+  return { distance: START_DISTANCE * zoom, pitch: -26, yaw: -24, target: [16, 17, 12] };
+}
+
+export function toTransform({ distance, pitch, yaw, target }: CameraPose, { unit }: Viewport) {
+  return [
+    `translateZ(${(START_DISTANCE - distance) * unit}px)`,
+    `rotateX(${pitch}deg)`,
+    `rotateY(${yaw}deg)`,
+    `translate3d(${target.map(coord => `${-coord * unit}px`).join(", ")})`,
+  ].join(" ");
 }

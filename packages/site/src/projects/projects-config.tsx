@@ -81,7 +81,7 @@ export const projects: ProjectConfig[] = [
       <>
         <Typography variant="body1">
           A hyper-realistic simulation of what it is like to visit this website. Features cutting-edge graphics, a
-          swivel chair, and absolutely no way to use the mouse (yet).
+          swivel chair, and a mouse that is only slightly harder to use than your own.
         </Typography>
       </>
     ),
