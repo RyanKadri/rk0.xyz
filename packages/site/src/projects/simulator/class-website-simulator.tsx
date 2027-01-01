@@ -1,16 +1,7 @@
 import { Button, styled } from "@mui/material";
 import { CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArmState, Control, controlKeys, moveArm, restingArm } from "./arm-controls";
-import {
-  CameraPose,
-  Viewport,
-  blendPoses,
-  measureViewport,
-  playPose,
-  startPose,
-  toTransform,
-  zoomPose,
-} from "./camera";
+import { CameraPose, Viewport, blendPoses, measureViewport, playPose, divePose, toTransform, zoomPose } from "./camera";
 import { ControlPanel } from "./control-panel";
 import { Cursor } from "./cursor";
 import { cursorPosition, sceneCenter } from "./layout";
@@ -179,7 +170,7 @@ export default function ClassWebsiteSimulator({ src, onExit }: Props) {
       let pose: CameraPose;
       if (camera.leavingFrom) {
         camera.leave = advance(camera.leave, LEAVE_DURATION, 1);
-        pose = blendPoses(camera.leavingFrom, startPose, camera.leave);
+        pose = divePose(camera.leavingFrom, camera.leave);
       } else {
         if (phase === "zoomingOut" && camera.hold < 1) {
           camera.hold = advance(camera.hold, HOLD_DURATION, 1);

@@ -6,7 +6,8 @@ const MONITOR_STAND = 11;
 
 export const DESK_HEIGHT = 73;
 export const PERSON_Z = 76;
-export const SHOULDER_X = 22;
+/** The right shoulder, relative to the person */
+export const RIGHT_SHOULDER: Vec3 = [22, -94.5, -10.5];
 
 /** Distance from the center of the screen down to the desk */
 export const deskDrop = (viewport: Viewport) => viewport.screenHeight / 2 + MONITOR_STAND;

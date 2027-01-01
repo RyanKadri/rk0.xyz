@@ -113,3 +113,61 @@ export function Limb({ from, to, thickness, color }: LimbProps) {
     />
   );
 }
+
+interface ExtrusionProps {
+  width: number;
+  /** Outline of the shape as seen from the side, going up the back (+z) and down the front */
+  profile: { y: number; z: number }[];
+  color: string;
+}
+
+/**
+ * Stretches an outline along the x axis. Good for bent shapes: making them out of overlapping boxes can leave holes,
+ * because browsers have trouble sorting faces that cut through each other.
+ */
+export function Extrusion({ width, profile, color }: ExtrusionProps) {
+  const ys = profile.map(point => point.y);
+  const zs = profile.map(point => point.z);
+  const [top, bottom, front, back] = [Math.min(...ys), Math.max(...ys), Math.min(...zs), Math.max(...zs)];
+  const [height, depth] = [bottom - top, back - front];
+
+  const side = (name: "left" | "right", x: number, angle: number) => {
+    const outline = profile.map(({ y, z }) => {
+      const across = (name === "right" ? back - z : z - front) / depth;
+      return `${across * 100}% ${((y - top) / height) * 100}%`;
+    });
+    return (
+      <Group at={[x, (top + bottom) / 2, (front + back) / 2]} rotate={`rotateY(${angle}deg)`}>
+        <Plane
+          width={depth}
+          height={height}
+          style={{ backgroundColor: shade(color, light[name]), clipPath: `polygon(${outline.join(", ")})` }}
+        />
+      </Group>
+    );
+  };
+
+  return (
+    <>
+      {profile.map((from, i) => {
+        const to = profile[(i + 1) % profile.length];
+        const length = Math.hypot(to.y - from.y, to.z - from.z);
+        const normal = { y: (to.z - from.z) / length, z: (from.y - to.y) / length };
+        const brightness =
+          normal.y ** 2 * (normal.y < 0 ? light.top : light.bottom) +
+          normal.z ** 2 * (normal.z > 0 ? light.front : light.back);
+        return (
+          <Group
+            key={i}
+            at={[0, (from.y + to.y) / 2, (from.z + to.z) / 2]}
+            rotate={`rotateX(${(Math.atan2(-normal.y, normal.z) * 180) / Math.PI}deg)`}
+          >
+            <Plane width={width} height={length} style={{ backgroundColor: shade(color, brightness) }} />
+          </Group>
+        );
+      })}
+      {side("right", width / 2, 90)}
+      {side("left", -width / 2, -90)}
+    </>
+  );
+}
