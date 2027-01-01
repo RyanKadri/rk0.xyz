@@ -1,5 +1,5 @@
 import { Viewport } from "./camera";
-import { DeskPosition, PERSON_Z, SHOULDER_X, mousePadCenter, mousePadSize } from "./layout";
+import { DeskPosition, PERSON_Z, RIGHT_SHOULDER, mousePadCenter, mousePadSize } from "./layout";
 
 export type Control = "shoulderLeft" | "shoulderRight" | "elbowOut" | "elbowIn" | "click";
 
@@ -29,6 +29,9 @@ export interface ArmState {
 
 export const restingArm: ArmState = { mouse: mousePadCenter, swing: 0, extend: 0, push: 0 };
 
+/** What the arm swings around, seen from above */
+const pivot: DeskPosition = { x: RIGHT_SHOULDER[0], z: PERSON_Z + RIGHT_SHOULDER[2] };
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 function accelerate(speed: number, direction: number, seconds: number) {
@@ -46,7 +49,7 @@ export function moveArm(arm: ArmState, held: ReadonlySet<Control>, seconds: numb
   const swing = accelerate(arm.swing, direction("shoulderRight", "shoulderLeft"), seconds);
   const extend = accelerate(arm.extend, direction("elbowOut", "elbowIn"), seconds);
 
-  const fromShoulder = { x: arm.mouse.x - SHOULDER_X, z: arm.mouse.z - PERSON_Z };
+  const fromShoulder = { x: arm.mouse.x - pivot.x, z: arm.mouse.z - pivot.z };
   const reach = Math.hypot(fromShoulder.x, fromShoulder.z);
   const outward = { x: fromShoulder.x / reach, z: fromShoulder.z / reach };
   const x = arm.mouse.x + (outward.x * extend - outward.z * swing) * seconds;

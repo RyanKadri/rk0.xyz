@@ -3,7 +3,7 @@ import { Viewport } from "./camera";
 import { Desk, Keyboard, MonitorBody, Mouse, MousePad, Mug, Poster, Room, SwivelChair } from "./furniture";
 import { Vec3 } from "./geometry";
 import { DESK_HEIGHT, DeskPosition, PERSON_Z, deskDrop, mousePadCenter, mousePadSize } from "./layout";
-import { Arm, PersonBody } from "./person";
+import { PersonBody, RightArm } from "./person";
 import { Group, Plane } from "./primitives";
 
 const KEYBOARD_X = -11;
@@ -77,8 +77,7 @@ export function Scene({ viewport, mouse, isPressed, children }: Props) {
       </Group>
       <Group at={[0, floor, PERSON_Z]}>
         <PersonBody />
-        <Arm side={-1} hand={relativeToPerson([KEYBOARD_X - 11, desk - 4.6, KEYBOARD_Z + 4])} />
-        <Arm side={1} hand={relativeToPerson([mouse.x, desk - (isPressed ? 4.9 : 5.9), mouse.z + 3])} />
+        <RightArm hand={relativeToPerson([mouse.x, desk - (isPressed ? 4.9 : 5.9), mouse.z + 3])} />
       </Group>
     </>
   );

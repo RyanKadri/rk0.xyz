@@ -14,6 +14,8 @@ const END_YAW = -40;
 const END_PITCH = -14;
 /** Extra yaw partway through the move, to swing wide around the person */
 const YAW_OVERSHOOT = -38;
+/** The same, but for the way back */
+const DIVE_DETOUR = -28;
 
 /** How much of the desk (cm) to show around the screen when leaning in to play */
 const PLAY_MARGIN = 62;
@@ -76,6 +78,17 @@ export function zoomPose(viewport: Viewport, lookAt: Vec3, progress: number): Ca
     yaw: END_YAW * swing + YAW_OVERSHOOT * Math.sin(Math.PI * swing ** 2) * (1 - pull),
     target: lookAt.map(coord => coord * pull) as Vec3,
   };
+}
+
+/**
+ * Where the camera is while diving back into the screen from over the person's shoulder. It has to get in front of the
+ * person before it can swing to the middle, or it would go through their head.
+ */
+export function divePose(from: CameraPose, progress: number): CameraPose {
+  const closer = blendPoses(from, startPose, progress / 0.75);
+  const swing = blendPoses(from, startPose, (progress - 0.3) / 0.7);
+  const detour = DIVE_DETOUR * Math.sin(Math.PI * easeInOut(clamp(progress)));
+  return { ...closer, pitch: swing.pitch, yaw: swing.yaw + detour };
 }
 
 /** Looking over the person's right shoulder, close enough to see the cursor */
